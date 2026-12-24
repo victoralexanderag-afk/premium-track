@@ -66,6 +66,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hero p.sub{margin-top:26px;max-width:44ch;font-size:clamp(17px,1.4vw,21px);color:#d6d3cc;animation:surge 1s .45s both}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px;animation:surge 1s .6s both}
 @keyframes surge{from{opacity:0;transform:translateY(16px)}}
+.pv{position:absolute;right:var(--m);bottom:84px;z-index:3;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--linha-e);color:#d6d3cc;display:grid;place-items:center;background:rgba(20,20,18,.5)}
+.pv:hover{border-color:var(--conc)}
+.pv svg{width:16px;height:16px}
 .tick{position:relative;border-top:1px solid var(--linha-e);background:rgba(20,20,18,.86);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:hidden}
 .tick .faixa-l{position:absolute;left:0;right:0;top:-2px;animation:corre 1.4s linear infinite}
 @keyframes corre{to{background-position:-56px 0}}
@@ -266,6 +269,7 @@ footer a{text-decoration:none}
 <section class="hero" aria-label="Abertura">
   <img class="poster" src="video/abertura.jpg" alt="" aria-hidden="true">
   <video id="fundo" muted playsinline loop autoplay preload="auto" aria-hidden="true"></video>
+  <button class="pv" id="pv" type="button" aria-label="Pausar o vídeo de fundo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="pvi" d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"/></svg></button>
   <div class="ctn">
     <p class="coord"><span>MACAPÁ</span><span>0°02′S</span><span>51°04′O</span></p>
     <h1 class="t"><span><i>Seu veículo.</i></span><span><i>Sempre à vista.</i></span></h1>
@@ -416,7 +420,8 @@ const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* vídeo de fundo */
 const fundo = $('fundo');
-const toca = () => { if (!reduz) fundo.play().catch(() => {}); };
+let pausadoPeloUsuario = false;
+const toca = () => { if (!pausadoPeloUsuario) fundo.play().catch(() => {}); };
 let tentouBlob = false;
 fundo.addEventListener('playing', () => fundo.classList.add('ok'));
 fundo.addEventListener('error', () => {
@@ -424,12 +429,12 @@ fundo.addEventListener('error', () => {
   fetch('video/abertura.mp4').then(r => { if (!r.ok) throw 0; return r.blob(); })
     .then(bl => { fundo.src = URL.createObjectURL(new Blob([bl], {type:'video/mp4'})); toca(); }).catch(() => fundo.remove());
 });
-if (reduz) fundo.removeAttribute('autoplay');
 fundo.src = 'video/abertura.mp4'; toca();
 ['loadeddata', 'canplay', 'canplaythrough'].forEach(ev => fundo.addEventListener(ev, toca));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && fundo.paused) toca(); });
 ['pointerdown', 'touchstart', 'scroll', 'keydown'].forEach(ev => addEventListener(ev, () => { if (fundo.isConnected && fundo.paused) toca(); }, {once:true, passive:true}));
 setInterval(() => { if (fundo.isConnected && fundo.paused && fundo.readyState > 2 && !document.hidden) toca(); }, 1500);
+$('pv').addEventListener('click', () => { pausadoPeloUsuario = !pausadoPeloUsuario; const b = $('pv'); b.setAttribute('aria-pressed', pausadoPeloUsuario); b.setAttribute('aria-label', pausadoPeloUsuario ? 'Tocar o vídeo de fundo' : 'Pausar o vídeo de fundo'); $('pvi').setAttribute('d', pausadoPeloUsuario ? 'M8 5v14l11-7z' : 'M7 5h3v14H7zM14 5h3v14h-3z'); pausadoPeloUsuario ? fundo.pause() : fundo.play().catch(() => {}); });
 setTimeout(() => { if (fundo.isConnected && fundo.readyState < 2 && !tentouBlob) fundo.dispatchEvent(new Event('error')); }, 4000);
 
 /* topo e botão flutuante */

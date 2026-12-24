@@ -426,6 +426,10 @@ fundo.addEventListener('error', () => {
 });
 if (reduz) fundo.removeAttribute('autoplay');
 fundo.src = 'video/abertura.mp4'; toca();
+['loadeddata', 'canplay', 'canplaythrough'].forEach(ev => fundo.addEventListener(ev, toca));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && fundo.paused) toca(); });
+['pointerdown', 'touchstart', 'scroll', 'keydown'].forEach(ev => addEventListener(ev, () => { if (fundo.isConnected && fundo.paused) toca(); }, {once:true, passive:true}));
+setInterval(() => { if (fundo.isConnected && fundo.paused && fundo.readyState > 2 && !document.hidden) toca(); }, 1500);
 setTimeout(() => { if (fundo.isConnected && fundo.readyState < 2 && !tentouBlob) fundo.dispatchEvent(new Event('error')); }, 4000);
 
 /* topo e botão flutuante */
